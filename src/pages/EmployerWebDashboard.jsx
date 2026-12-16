@@ -35,6 +35,7 @@ import {
 import BrandMark from "@/components/brand/BrandMark";
 import { base44 } from "@/api/base44Client";
 import { useRealtimeSync } from "@/lib/useRealtimeSync";
+import { DEFAULT_RECRUITER_VIDEO } from "@/lib/localDemoData";
 import { enrichApplicationsWithProfiles, resolveAppResume } from "@/lib/enrichApplications";
 
 export default function EmployerWebDashboard() {
@@ -224,7 +225,7 @@ export default function EmployerWebDashboard() {
     postLockRef.current = true;
     setPostingJob(true);
     try {
-      let uploadedVideoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+      let uploadedVideoUrl = DEFAULT_RECRUITER_VIDEO;
       if (jobVideoFile) {
         const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file: jobVideoFile });
         uploadedVideoUrl = file_uri;
@@ -836,6 +837,21 @@ export default function EmployerWebDashboard() {
 
                         {/* PAUSE/RESUME + MANAGE + DELETE BUTTONS */}
                         <div className="flex flex-wrap items-center gap-2">
+                          {(job.video_url || job.video_pitch_url) && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPreviewVideoApp({
+                                  titleLabel: `${job.title} · Recruiter Intro Video`,
+                                  video_url: job.video_url || job.video_pitch_url,
+                                })
+                              }
+                              className="flex items-center gap-1.5 rounded-lg border border-purple-500/25 bg-purple-500/10 hover:bg-purple-500/20 px-3 py-1.5 text-xs font-semibold text-purple-300 transition-all cursor-pointer"
+                            >
+                              <PlayCircle className="h-3.5 w-3.5" />
+                              <span>Watch Video</span>
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => handleToggleJobStatus(job)}
@@ -1631,7 +1647,7 @@ export default function EmployerWebDashboard() {
           <div className="relative w-full max-w-lg rounded-2xl bg-[#161322] border border-white/[0.08] p-5 space-y-3 shadow-2xl">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-foreground text-xs">
-                {previewVideoApp.candidateName} · 60s Video Pitch
+                {previewVideoApp.titleLabel || `${previewVideoApp.candidateName} · 60s Video Pitch`}
               </span>
               <button
                 type="button"

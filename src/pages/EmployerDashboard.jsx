@@ -30,6 +30,7 @@ import BrandMark from "@/components/brand/BrandMark";
 import { base44 } from "@/api/base44Client";
 import { useRealtimeSync } from "@/lib/useRealtimeSync";
 import { enrichApplicationsWithProfiles, resolveAppResume } from "@/lib/enrichApplications";
+import { DEFAULT_RECRUITER_VIDEO, DEFAULT_CANDIDATE_VIDEO } from "@/lib/localDemoData";
 
 export default function EmployerDashboard() {
   const navigate = useNavigate();
@@ -51,6 +52,7 @@ export default function EmployerDashboard() {
   const [popupAnimationState, setPopupAnimationState] = useState("closed"); // 'closed' | 'opening' | 'open' | 'closing' | 'switching'
   const [postModalOpen, setPostModalOpen] = useState(false);
   const [postModalError, setPostModalError] = useState("");
+  const [watchingVacancy, setWatchingVacancy] = useState(null);
   const [messageModalApp, setMessageModalApp] = useState(null);
   const [messageText, setMessageText] = useState("");
   const [toast, setToast] = useState("");
@@ -309,7 +311,7 @@ export default function EmployerDashboard() {
     setPostModalError("");
 
     try {
-      let uploadedVideoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+      let uploadedVideoUrl = DEFAULT_RECRUITER_VIDEO;
       if (jobVideoFile) {
         const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file: jobVideoFile });
         uploadedVideoUrl = file_uri;
@@ -718,10 +720,15 @@ export default function EmployerDashboard() {
                         <span className="rounded-md bg-primary/10 border border-primary/20 px-2 py-0.5 font-bold text-primary">
                           {count} Applicants
                         </span>
-                        {job.has_video && (
-                          <span className="rounded-md bg-purple-500/10 border border-purple-500/20 px-2 py-0.5 font-bold text-purple-400">
-                            90s Video Attached
-                          </span>
+                        {(job.has_video || job.video_url || job.video_pitch_url) && (
+                          <button
+                            type="button"
+                            onClick={() => setWatchingVacancy(job)}
+                            className="inline-flex items-center gap-1 rounded-md bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 px-2 py-0.5 font-bold text-purple-300 transition cursor-pointer"
+                          >
+                            <Play className="h-2.5 w-2.5 fill-current" />
+                            <span>Watch Video ({job.video_duration || "90s"})</span>
+                          </button>
                         )}
                       </div>
 
@@ -945,7 +952,7 @@ export default function EmployerDashboard() {
                         src={
                           previewApp.video_pitch_url ||
                           previewApp.video_url ||
-                          "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+                          DEFAULT_CANDIDATE_VIDEO
                         }
                         controls
                         autoPlay
@@ -1068,6 +1075,39 @@ export default function EmployerDashboard() {
                   </div>
                   );
                 })()}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* MODAL: Recruiter Vacancy Video Preview */}
+        {watchingVacancy && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+            <div className="relative w-full max-w-sm rounded-3xl border border-white/[0.08] bg-card p-5 space-y-3 shadow-2xl">
+              <div className="flex items-center justify-between pb-2 border-b border-white/[0.06]">
+                <div>
+                  <h3 className="font-heading text-sm font-bold text-foreground">{watchingVacancy.title}</h3>
+                  <p className="text-[11px] text-muted-foreground">
+                    {watchingVacancy.department} · {watchingVacancy.location}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setWatchingVacancy(null)}
+                  className="rounded-full bg-muted p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="overflow-hidden rounded-2xl bg-black aspect-video">
+                <video
+                  key={watchingVacancy.id}
+                  src={watchingVacancy.video_url || watchingVacancy.video_pitch_url || DEFAULT_RECRUITER_VIDEO}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="h-full w-full object-contain"
+                />
               </div>
             </div>
           </div>

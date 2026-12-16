@@ -24,12 +24,12 @@ import ResumeUpload from "@/components/onboarding/ResumeUpload";
 import PullToRefresh from "@/components/app/PullToRefresh";
 import { matchScore } from "@/lib/match";
 import { useRealtimeSync } from "@/lib/useRealtimeSync";
+import {
+  DEFAULT_RECRUITER_VIDEO,
+  DEFAULT_CANDIDATE_VIDEO as SAMPLE_CANDIDATE_PITCH,
+} from "@/lib/localDemoData";
 
 const MONTH_MS = 2629800000;
-const DEFAULT_RECRUITER_VIDEO =
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
-const SAMPLE_CANDIDATE_PITCH =
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4";
 
 export default function OpenJobs() {
   const { user, profile, setProfile } = useApp();

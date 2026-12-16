@@ -12,6 +12,7 @@ import {
 import BrandMark from "@/components/brand/BrandMark";
 import BackButton from "@/components/ui/BackButton";
 import { base44 } from "@/api/base44Client";
+import { DEFAULT_RECRUITER_VIDEO } from "@/lib/localDemoData";
 
 export default function EmployerOnboarding() {
   const navigate = useNavigate();
@@ -30,7 +31,7 @@ export default function EmployerOnboarding() {
   const [workEmail, setWorkEmail] = useState("priya.sharma@recruvate.in");
 
   // Step 2 Video Pitch
-  const [videoUrl, setVideoUrl] = useState("https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4");
+  const [videoUrl, setVideoUrl] = useState(DEFAULT_RECRUITER_VIDEO);
   const [videoDuration, setVideoDuration] = useState(75);
   const [videoUploading, setVideoUploading] = useState(false);
 
@@ -321,7 +322,7 @@ export default function EmployerOnboarding() {
 
               <button
                 type="button"
-                onClick={() => setVideoUrl("https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4")}
+                onClick={() => setVideoUrl(DEFAULT_RECRUITER_VIDEO)}
                 className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
               >
                 <RotateCcw className="h-3 w-3" />
