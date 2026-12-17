@@ -1,62 +1,78 @@
-# Base44 Project
+# HR's Universe — by Recruvate
 
-Use this repository to run and edit the app locally, then publish changes back through Base44.
+A video-first hiring and talent-matching platform connecting job seekers and HR teams through short video introductions, CV matching, swipe-based candidate review, and an ATS pipeline.
 
-Any change pushed to the repo will also be reflected in the Base44 Builder.
+- **Repository:** https://github.com/mondalankur011-ctrl/Recruvate-App
+- **Tech Stack:** React, Vite, Tailwind CSS, Lucide Icons, Supabase (Auth, Postgres, Storage, Realtime), with automatic offline local demo mode.
+
+---
 
 ## Prerequisites
 
-1. Clone the repository using the project's Git URL.
-2. Navigate to the project directory.
-3. Install dependencies: `npm install`.
-4. Install the Base44 CLI: `npm install -g base44@latest`.
-5. Install [Deno](https://docs.deno.com/runtime/getting_started/installation/) — the local Base44 backend runs on it.
+- **Node.js** v18+ (`node -v`)
+- **npm** (`npm -v`)
+- **Git**
 
-Run `base44 --help` (or see the [CLI reference](https://docs.base44.com/developers/references/cli/commands/introduction)) for the full command surface.
+---
 
-## Run Locally
+## Run Locally (Instant Setup — No Backend Required)
 
-Three commands, from the project root:
+When no `.env` file is present, the app automatically runs in local demo mode preloaded with all **14 recruiter opening videos** (`public/recruter-video/`) and **10 demo candidate profiles, intro videos, and CVs** (`public/candidate/`), persisted in `localStorage`.
 
 ```bash
-base44 login   # one-time per machine
-base44 link    # one-time per clone
-base44 dev     # local backend + frontend together
+# 1. Clone the repository
+git clone https://github.com/mondalankur011-ctrl/Recruvate-App.git
+cd Recruvate-App
+
+# 2. Install dependencies
+npm install
+
+# 3. Start the local Vite development server
+npm run dev
 ```
 
-Open the frontend URL that `base44 dev` prints (typically `http://localhost:5173`).
+Open **http://localhost:5173/** in your browser.
 
-Notes:
+*(Note: If you cloned a wrapper folder containing `Recruvate-App/` inside it, run `npm install` and `npm run dev` inside the `Recruvate-App/` directory.)*
 
-- **Every fresh clone needs `base44 link`.** It writes `base44/.app.jsonc` (the app-id pointer), which is deliberately gitignored. Your app id is in the Builder URL (`app.base44.com/apps/<id>/...`); `base44 link --help` shows the non-interactive flags.
-- **`base44 dev` runs the frontend for you** (via `site.serveCommand` in this repo's `base44/config.jsonc`) — never run `npm run dev` yourself: alone it serves a UI with no backend behind it (`[base44] Proxy not enabled`, every `/api` call fails), and alongside `base44 dev` the second Vite silently takes the next port and you end up looking at the wrong one.
-- **The app must be published at least once for the UI to load under `base44 dev`.** The frontend boots by fetching app settings from the hosted app; before the first publish that fails and every page redirects to login. The local API works regardless.
-- Entities, functions, and auth run locally — entity data is **in-memory only**, wiped when `base44 dev` restarts. Everything else (Core integrations, OAuth login) is forwarded to your deployed app. Full breakdown: [Local development overview](https://docs.base44.com/developers/backend/overview/local-dev/local-development-overview).
+---
 
-## Frontend Only, Hosted Backend
+## Exploring the App Locally
 
-To work on just the frontend against your app's live hosted backend:
+### Job Seeker Flow
+- **Landing / Sign Up / Log In:** `/landing`, `/register`, `/login`
+- You can sign up with any email locally or log in directly with any pre-seeded demo candidate (for example, `demo.aditya.recruvate@gmail.com` or `demo.palak.recruvate@gmail.com` with any password in local mode) to view matched vacancies, watch recruiter videos, review application status, and inspect candidate CVs/videos.
 
-```bash
-base44 dev --remote
-```
+### HR & Recruiter Portal
+- **HR Login:** `/employer/login`
+  - **Login ID:** `demo-hr`
+  - **Password:** `recruvate2026` *(case-sensitive)*
+  - Solve the math verification check and enter **OTP:** `123456`
+- **Mobile HR Dashboard:** `/employer/dashboard` — watch recruiter vacancy videos, post new openings, and swipe-review candidate video pitches & CVs.
+- **Enterprise Web ATS:** `/employer-web/dashboard` & `/employer-web/workspace`
 
-⚠️ In this mode writes go to your app's **production data** — plain `base44 dev` keeps everything local.
+---
 
-## Publish Your Changes
+## Optional: Connect a Live Supabase Backend
 
-After pushing your changes to git, open the Base44 dashboard and publish the app:
+If you want persistent multi-user auth, Postgres Realtime sync, and file uploads to Supabase Storage:
 
-```bash
-base44 dashboard open
-```
+1. Copy `.env.example` to `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env` from **Supabase Dashboard → Project Settings → API**.
+3. Run `supabase/schema.sql` once in **Supabase Dashboard → SQL Editor** to create the tables, RLS policies, realtime publication, and `resumes` / `videos` storage buckets.
+4. Restart `npm run dev`.
 
-This repo syncs to Base44 through git, so publish from the dashboard rather than `base44 deploy` — a CLI deploy ships your local tree directly, bypassing the sync, and the deployed state silently diverges from the repo.
+---
 
-## Docs & Support
+## Available Scripts
 
-GitHub integration: [https://docs.base44.com/developers/app-code/local-development/github](https://docs.base44.com/developers/app-code/local-development/github)
-
-Local development: [https://docs.base44.com/developers/backend/overview/local-dev/local-development-overview](https://docs.base44.com/developers/backend/overview/local-dev/local-development-overview)
-
-Support: [https://app.base44.com/support](https://app.base44.com/support)
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Start Vite dev server (`http://localhost:5173/`) |
+| `npm run build` | Build production bundle into `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint checks |
+| `npm run typecheck` | Run TypeScript/JS config check (`jsconfig.json`) |
